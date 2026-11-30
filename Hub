@@ -1,0 +1,346 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local KEY = "45980400"
+local Players, Workspace, RunService, UIS, CoreGui = game:GetService("Players"), game:GetService("Workspace"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("CoreGui")
+local LP = Players.LocalPlayer or Players:GetPropertyChangedSignal("LocalPlayer"):Wait() and Players.LocalPlayer
+local Cam, Mouse = Workspace.CurrentCamera, LP:GetMouse()
+local Fov0 = Cam and Cam.FieldOfView or 70
+
+for _, c in ipairs({LP:FindFirstChild("PlayerGui"), CoreGui}) do
+	if c then for _, o in ipairs(c:GetChildren()) do if o.Name == "HubDoHtESilva" then o:Destroy() end end end
+end
+pcall(function() if gethui then for _, o in ipairs(gethui():GetChildren()) do if o.Name == "HubDoHtESilva" then o:Destroy() end end end end)
+
+local ParentGui = (function()
+	local r
+	pcall(function() r = gethui and gethui() or (CoreGui:FindFirstChild("RobloxGui") and CoreGui) end)
+	return r or LP:WaitForChild("PlayerGui")
+end)()
+
+local T = {
+	Bg = Color3.fromRGB(16, 14, 24), Borda = Color3.fromRGB(124, 58, 237), Bloco = Color3.fromRGB(27, 23, 41),
+	Barra = Color3.fromRGB(21, 18, 33), Ativo = Color3.fromRGB(139, 92, 246), Escuro = Color3.fromRGB(67, 41, 118),
+	Txt = Color3.fromRGB(245, 243, 255), Suave = Color3.fromRGB(167, 158, 204), Verde = Color3.fromRGB(34, 197, 94)
+}
+
+local Cfg = {
+	ESP = false, Caixa = false, Linha = false, Vida = false, Dist = false, Papel = false, ArmaESP = false,
+	Aimbot = false, Grude = 0.35, AimFOV = 140, SilentAim = false, AutoArma = false,
+	FovOn = false, FovVal = 100, AntiBan = false, AutoFarm = false, ClickTP = false, NoClip = false, Fling = false
+}
+
+pcall(function()
+	local sc = game:GetService("ScriptContext")
+	if sc and sc.Error then
+		sc.Error:Connect(function(_, _, s) if Cfg.AntiBan and s and tostring(s):find("HubDoHtESilva") then end end)
+	end
+end)
+
+local Gui = Instance.new("ScreenGui", ParentGui)
+Gui.Name, Gui.ResetOnSpawn, Gui.DisplayOrder, Gui.ZIndexBehavior = "HubDoHtESilva", false, 999, Enum.ZIndexBehavior.Sibling
+
+local function Corner(o, r) Instance.new("UICorner", o).CornerRadius = UDim.new(0, r) end
+local function Stroke(o, c, t, tr)
+	local s = Instance.new("UIStroke", o)
+	s.Color, s.Thickness, s.Transparency = c or T.Borda, t or 1.2, tr or 0.3
+	return s
+end
+
+-- Tela de Key
+local KeyF = Instance.new("Frame", Gui)
+KeyF.Size, KeyF.Position, KeyF.BackgroundColor3, KeyF.Active, KeyF.Draggable, KeyF.ZIndex = UDim2.new(0, 300, 0, 168), UDim2.new(0.5, -150, 0.5, -84), T.Bg, true, true, 10
+Corner(KeyF, 14); Stroke(KeyF, T.Borda, 1.4, 0.25)
+
+local KT = Instance.new("TextLabel", KeyF)
+KT.Size, KT.Position, KT.BackgroundTransparency, KT.Text, KT.TextColor3, KT.Font, KT.TextSize, KT.TextXAlignment, KT.ZIndex = UDim2.new(1, -24, 0, 28), UDim2.new(0, 12, 0, 10), 1, "HT E SILVA • KEY", T.Txt, Enum.Font.GothamBold, 14, Enum.TextXAlignment.Left, 11
+
+local KB = Instance.new("TextBox", KeyF)
+KB.Size, KB.Position, KB.BackgroundColor3, KB.PlaceholderText, KB.Text, KB.TextColor3, KB.Font, KB.TextSize, KB.ClearTextOnFocus, KB.ZIndex = UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 0, 44), T.Bloco, "Digite a Key...", "", T.Txt, Enum.Font.Gotham, 12, false, 11
+Corner(KB, 10)
+
+local SM = Instance.new("TextLabel", KeyF)
+SM.Size, SM.Position, SM.BackgroundTransparency, SM.Text, SM.TextColor3, SM.Font, SM.TextSize, SM.TextXAlignment, SM.ZIndex = UDim2.new(1, -24, 0, 18), UDim2.new(0, 12, 0, 82), 1, "", Color3.fromRGB(248, 113, 113), Enum.Font.GothamSemibold, 11, Enum.TextXAlignment.Left, 11
+
+local UB = Instance.new("TextButton", KeyF)
+UB.Size, UB.Position, UB.BackgroundColor3, UB.Text, UB.TextColor3, UB.Font, UB.TextSize, UB.Active, UB.ZIndex = UDim2.new(1, -24, 0, 36), UDim2.new(0, 12, 0, 108), T.Ativo, "Confirmar Key", Color3.new(1, 1, 1), Enum.Font.GothamBold, 13, true, 15
+Corner(UB, 10)
+
+-- Hub Principal
+local Liberado = false
+local TogBtn = Instance.new("TextButton", Gui)
+TogBtn.Size, TogBtn.Position, TogBtn.BackgroundColor3, TogBtn.Text, TogBtn.TextColor3, TogBtn.Font, TogBtn.TextSize, TogBtn.Active, TogBtn.Draggable, TogBtn.Visible, TogBtn.ZIndex = UDim2.new(0, 118, 0, 32), UDim2.new(0, 14, 0.5, -16), T.Bloco, "Fechar Hub", T.Txt, Enum.Font.GothamBold, 11, true, true, false, 5
+Corner(TogBtn, 10); Stroke(TogBtn, T.Borda, 1.2, 0.35)
+
+local Main = Instance.new("Frame", Gui)
+Main.Size, Main.Position, Main.BackgroundColor3, Main.Active, Main.Draggable, Main.Visible, Main.ZIndex = UDim2.new(0, 440, 0, 330), UDim2.new(0.5, -220, 0.5, -165), T.Bg, true, true, false, 4
+Corner(Main, 16); Stroke(Main, T.Borda, 1.5, 0.25)
+
+local function AltMenu()
+	if not Liberado or not Main.Parent or (KeyF and KeyF.Parent) then return end
+	Main.Visible = not Main.Visible
+	TogBtn.Text = Main.Visible and "Fechar Hub" or "Abrir Hub"
+end
+TogBtn.MouseButton1Click:Connect(AltMenu)
+
+-- Gesto 4 dedos 2x
+local toques, ultGesto, dispSeq = {}, 0, false
+UIS.TouchStarted:Connect(function(t, gp)
+	if gp or not Liberado then return end
+	toques[t] = true
+	local n = 0; for _ in pairs(toques) do n += 1 end
+	if n >= 4 and not dispSeq then
+		dispSeq = true
+		local agora = os.clock()
+		if (agora - ultGesto) <= 0.85 then ultGesto = 0; AltMenu() else ultGesto = agora end
+	end
+end)
+UIS.TouchEnded:Connect(function(t)
+	toques[t] = nil
+	local n = 0; for _ in pairs(toques) do n += 1 end
+	if n == 0 then dispSeq = false end
+end)
+
+-- Topo, Lateral, Conteúdo e Rodapé
+local Top = Instance.new("Frame", Main)
+Top.Size, Top.Position, Top.BackgroundColor3, Top.ZIndex = UDim2.new(1, -20, 0, 56), UDim2.new(0, 10, 0, 10), T.Barra, 5
+Corner(Top, 12)
+
+local Badge = Instance.new("Frame", Top)
+Badge.Size, Badge.Position, Badge.BackgroundColor3, Badge.ZIndex = UDim2.new(0, 36, 0, 36), UDim2.new(0, 10, 0.5, -18), T.Escuro, 6
+Corner(Badge, 9)
+local BT = Instance.new("TextLabel", Badge)
+BT.Size, BT.BackgroundTransparency, BT.Text, BT.TextColor3, BT.Font, BT.TextSize, BT.ZIndex = UDim2.new(1, 0, 1, 0), 1, "HS", T.Txt, Enum.Font.GothamBold, 13, 7
+
+local Tit = Instance.new("TextLabel", Top)
+Tit.Size, Tit.Position, Tit.BackgroundTransparency, Tit.Text, Tit.TextColor3, Tit.Font, Tit.TextSize, Tit.TextXAlignment, Tit.ZIndex = UDim2.new(1, -155, 0, 20), UDim2.new(0, 54, 0, 9), 1, "HT E SILVA", T.Txt, Enum.Font.GothamBold, 14, Enum.TextXAlignment.Left, 6
+local Sub = Instance.new("TextLabel", Top)
+Sub.Size, Sub.Position, Sub.BackgroundTransparency, Sub.Text, Sub.TextColor3, Sub.Font, Sub.TextSize, Sub.TextXAlignment, Sub.ZIndex = UDim2.new(1, -155, 0, 16), UDim2.new(0, 54, 0, 29), 1, "Mistério Assassino 2", T.Suave, Enum.Font.GothamMedium, 11, Enum.TextXAlignment.Left, 6
+
+local PillOn = Instance.new("Frame", Top)
+PillOn.Size, PillOn.Position, PillOn.BackgroundColor3, PillOn.ZIndex = UDim2.new(0, 62, 0, 22), UDim2.new(1, -102, 0.5, -11), Color3.fromRGB(20, 54, 36), 6
+Corner(PillOn, 999); Stroke(PillOn, T.Verde, 1, 0.4)
+local OnTxt = Instance.new("TextLabel", PillOn)
+OnTxt.Size, OnTxt.BackgroundTransparency, OnTxt.Text, OnTxt.TextColor3, OnTxt.Font, OnTxt.TextSize, OnTxt.ZIndex = UDim2.new(1, 0, 1, 0), 1, "ONLINE", T.Verde, Enum.Font.GothamBold, 9, 7
+
+local CloseX = Instance.new("TextButton", Top)
+CloseX.Size, CloseX.Position, CloseX.BackgroundColor3, CloseX.Text, CloseX.TextColor3, CloseX.Font, CloseX.TextSize, CloseX.ZIndex = UDim2.new(0, 28, 0, 28), UDim2.new(1, -34, 0.5, -14), T.Bloco, "X", T.Txt, Enum.Font.GothamBold, 12, 6
+Corner(CloseX, 8); CloseX.MouseButton1Click:Connect(AltMenu)
+
+local Side = Instance.new("Frame", Main)
+Side.Size, Side.Position, Side.BackgroundColor3, Side.ZIndex = UDim2.new(0, 86, 1, -114), UDim2.new(0, 10, 0, 74), T.Barra, 5
+Corner(Side, 14)
+local SL = Instance.new("UIListLayout", Side); SL.Padding, SL.HorizontalAlignment = UDim.new(0, 6), Enum.HorizontalAlignment.Center
+Instance.new("UIPadding", Side).PaddingTop = UDim.new(0, 8)
+
+local Content = Instance.new("Frame", Main)
+Content.Size, Content.Position, Content.BackgroundColor3, Content.ZIndex = UDim2.new(1, -112, 1, -114), UDim2.new(0, 102, 0, 74), T.Barra, 5
+Corner(Content, 14)
+
+local SecH = Instance.new("TextLabel", Content)
+SecH.Size, SecH.Position, SecH.BackgroundTransparency, SecH.Text, SecH.TextColor3, SecH.Font, SecH.TextSize, SecH.TextXAlignment, SecH.ZIndex = UDim2.new(1, -16, 0, 20), UDim2.new(0, 10, 0, 8), 1, "ESP", T.Txt, Enum.Font.GothamBold, 13, Enum.TextXAlignment.Left, 6
+local SecS = Instance.new("TextLabel", Content)
+SecS.Size, SecS.Position, SecS.BackgroundTransparency, SecS.Text, SecS.TextColor3, SecS.Font, SecS.TextSize, SecS.TextXAlignment, SecS.ZIndex = UDim2.new(1, -16, 0, 15), UDim2.new(0, 10, 0, 26), 1, "Configurações e funções", T.Suave, Enum.Font.GothamMedium, 10, Enum.TextXAlignment.Left, 6
+
+local Abas, Bts = {}, {}
+local function NovaAba(nome)
+	local b = Instance.new("TextButton", Side)
+	b.Size, b.BackgroundColor3, b.Text, b.TextColor3, b.Font, b.TextSize, b.ZIndex = UDim2.new(0.88, 0, 0, 30), T.Bloco, nome, T.Suave, Enum.Font.GothamSemibold, 10, 6
+	Corner(b, 8)
+	local p = Instance.new("ScrollingFrame", Content)
+	p.Size, p.Position, p.BackgroundTransparency, p.ScrollBarThickness, p.AutomaticCanvasSize, p.CanvasSize, p.Visible, p.ZIndex = UDim2.new(1, -16, 1, -50), UDim2.new(0, 8, 0, 44), 1, 3, Enum.AutomaticSize.Y, UDim2.new(0, 0, 0, 0), false, 6
+	Instance.new("UIListLayout", p).Padding = UDim.new(0, 6)
+	Abas[nome], Bts[nome] = p, b
+	b.MouseButton1Click:Connect(function()
+		SecH.Text = nome
+		for k, v in pairs(Abas) do
+			v.Visible = (k == nome)
+			Bts[k].BackgroundColor3 = (k == nome) and T.Escuro or T.Bloco
+			Bts[k].TextColor3 = (k == nome) and T.Txt or T.Suave
+		end
+	end)
+	return p
+end
+
+local AbaESP, AbaComb, AbaVis, AbaFarm, AbaFling, AbaTP = NovaAba("ESP"), NovaAba("Combate"), NovaAba("Visual"), NovaAba("Auto Farm"), NovaAba("Fling"), NovaAba("Teleporte")
+AbaESP.Visible = true; Bts["ESP"].BackgroundColor3, Bts["ESP"].TextColor3 = T.Escuro, T.Txt
+
+local Foot = Instance.new("Frame", Main)
+Foot.Size, Foot.Position, Foot.BackgroundColor3, Foot.ZIndex = UDim2.new(1, -20, 0, 26), UDim2.new(0, 10, 1, -34), T.Bloco, 5
+Corner(Foot, 8)
+local FT = Instance.new("TextLabel", Foot)
+FT.Size, FT.BackgroundTransparency, FT.Text, FT.TextColor3, FT.Font, FT.TextSize, FT.ZIndex = UDim2.new(1, 0, 1, 0), 1, "HT E SILVA V1.0", Color3.fromRGB(168, 130, 255), Enum.Font.GothamBold, 11, 6
+
+local function AddToggle(pag, txt, cb)
+	local on = false
+	local card = Instance.new("TextButton", pag)
+	card.Size, card.BackgroundColor3, card.Text, card.AutoButtonColor, card.ZIndex = UDim2.new(1, 0, 0, 36), T.Bloco, "", false, 7
+	Corner(card, 10); local st = Stroke(card, T.Borda, 1, 0.65)
+	local lbl = Instance.new("TextLabel", card)
+	lbl.Size, lbl.Position, lbl.BackgroundTransparency, lbl.Text, lbl.TextColor3, lbl.Font, lbl.TextSize, lbl.TextXAlignment, lbl.TextTruncate, lbl.ZIndex = UDim2.new(1, -64, 1, 0), UDim2.new(0, 12, 0, 0), 1, txt, T.Txt, Enum.Font.GothamMedium, 11, Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd, 8
+	local pill = Instance.new("Frame", card)
+	pill.Size, pill.Position, pill.BackgroundColor3, pill.ZIndex = UDim2.new(0, 40, 0, 22), UDim2.new(1, -48, 0.5, -11), Color3.fromRGB(54, 48, 76), 8
+	Corner(pill, 999)
+	local pt = Instance.new("TextLabel", pill)
+	pt.Size, pt.BackgroundTransparency, pt.Text, pt.TextColor3, pt.Font, pt.TextSize, pt.ZIndex = UDim2.new(1, 0, 1, 0), 1, "OFF", T.Suave, Enum.Font.GothamBold, 9, 9
+	card.MouseButton1Click:Connect(function()
+		on = not on
+		pill.BackgroundColor3 = on and T.Ativo or Color3.fromRGB(54, 48, 76)
+		pt.Text, pt.TextColor3, st.Transparency = on and "ON" or "OFF", on and Color3.new(1, 1, 1) or T.Suave, on and 0.25 or 0.65
+		cb(on)
+	end)
+end
+
+local function AddBtn(pag, txt, cb)
+	local b = Instance.new("TextButton", pag)
+	b.Size, b.BackgroundColor3, b.Text, b.TextColor3, b.Font, b.TextSize, b.ZIndex = UDim2.new(1, 0, 0, 34), T.Escuro, txt, T.Txt, Enum.Font.GothamBold, 11, 7
+	Corner(b, 10); b.MouseButton1Click:Connect(cb)
+end
+
+local function ValidarKey()
+	if (KB.Text or ""):match("^%s*(.-)%s*$") == KEY then
+		Liberado = true; SM.TextColor3, SM.Text = T.Verde, "Key válida! Abrindo hub..."
+		task.wait(0.25)
+		if KeyF then KeyF:Destroy(); KeyF = nil end
+		Main.Visible, TogBtn.Visible, TogBtn.Text = true, true, "Fechar Hub"
+	else
+		SM.TextColor3, SM.Text = Color3.fromRGB(248, 113, 113), "Key inválida. Tente novamente."
+	end
+end
+UB.MouseButton1Click:Connect(ValidarKey)
+KB.FocusLost:Connect(function(ep) if ep then ValidarKey() end end)
+
+-- Funções do jogo
+local function TemItem(plr, nome)
+	local bp = plr and plr:FindFirstChild("Backpack")
+	return (bp and bp:FindFirstChild(nome)) or (plr and plr.Character and plr.Character:FindFirstChild(nome))
+end
+local function GetMurderer() for _, p in ipairs(Players:GetPlayers()) do if p ~= LP and TemItem(p, "Knife") then return p end end end
+local function GetSheriff() for _, p in ipairs(Players:GetPlayers()) do if p ~= LP and TemItem(p, "Gun") then return p end end end
+local function GetHRP(p) local c = p and p.Character; return c and (c:FindFirstChild("HumanoidRootPart") or c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")) end
+local function TP(cf) local h = GetHRP(LP); if h and cf then h.CFrame = cf end end
+local function GetGunDrop()
+	local gd = Workspace:FindFirstChild("GunDrop", true)
+	return gd and (gd:IsA("BasePart") and gd or gd:FindFirstChildWhichIsA("BasePart", true))
+end
+local function GetPapel(plr)
+	if TemItem(plr, "Knife") then return "ASSASSINO", "[FACA]", Color3.fromRGB(235, 50, 50)
+	elseif TemItem(plr, "Gun") then return "XERIFE", "[ARMA]", Color3.fromRGB(55, 145, 245) end
+	return "INOCENTE", "[CIV]", Color3.fromRGB(55, 215, 105)
+end
+local function GetAlvoMurder()
+	local m = GetMurderer(); local c = m and m.Character; if not c then return nil end
+	local pt = c:FindFirstChild("HumanoidRootPart") or c:FindFirstChild("Head") or c:FindFirstChild("UpperTorso")
+	if pt and Cam then
+		local pos, vis = Cam:WorldToViewportPoint(pt.Position)
+		local cen = Vector2.new(Cam.ViewportSize.X / 2, Cam.ViewportSize.Y / 2)
+		if not vis or pos.Z <= 0 or (Vector2.new(pos.X - cen.X, pos.Y - cen.Y)).Magnitude > Cfg.AimFOV then return nil end
+	end
+	return pt
+end
+
+local temDraw = (typeof(Drawing) == "table" and typeof(Drawing.new) == "function")
+local cache = {}
+local function novoD(tipo, pr)
+	local ok, o = pcall(function() local x = Drawing.new(tipo); for k, v in pairs(pr) do x[k] = v end; return x end)
+	return ok and o or nil
+end
+local function CriarESP(plr)
+	if cache[plr] then return cache[plr] end
+	local d = temDraw and {
+		Caixa = novoD("Square", {Thickness = 1.6, Filled = false, Visible = false}),
+		Linha = novoD("Line", {Thickness = 1.4, Visible = false}),
+		VidaF = novoD("Line", {Thickness = 4, Color = Color3.fromRGB(20, 20, 25), Visible = false}),
+		VidaB = novoD("Line", {Thickness = 2.4, Visible = false}),
+		DistF = novoD("Line", {Thickness = 4, Color = Color3.fromRGB(20, 20, 25), Visible = false}),
+		DistB = novoD("Line", {Thickness = 2.4, Color = Color3.fromRGB(255, 200, 50), Visible = false}),
+		Info = novoD("Text", {Size = 13, Center = true, Outline = true, Color = Color3.new(1, 1, 1), Visible = false})
+	} or nil
+	cache[plr] = d; return d
+end
+local function Ocultar(d) if d then for _, o in pairs(d) do if o then o.Visible = false end end end end
+local function RemoverESP(plr)
+	if cache[plr] then for _, o in pairs(cache[plr]) do pcall(function() o:Remove() end) end; cache[plr] = nil end
+end
+for _, p in ipairs(Players:GetPlayers()) do if p ~= LP then CriarESP(p) end end
+Players.PlayerAdded:Connect(function(p) if p ~= LP then CriarESP(p) end end)
+Players.PlayerRemoving:Connect(RemoverESP)
+
+-- Toggles e Botões
+AddToggle(AbaESP, "ESP Jogadores", function(v) Cfg.ESP = v end)
+AddToggle(AbaESP, "ESP Caixa / 2D", function(v) Cfg.Caixa = v end)
+AddToggle(AbaESP, "ESP Linha", function(v) Cfg.Linha = v end)
+AddToggle(AbaESP, "ESP Barra de Vida", function(v) Cfg.Vida = v end)
+AddToggle(AbaESP, "ESP Barra de Distância", function(v) Cfg.Dist = v end)
+AddToggle(AbaESP, "ESP Função (Assassino/Xerife)", function(v) Cfg.Papel = v end)
+AddToggle(AbaESP, "ESP Arma Caída (GunDrop)", function(v) Cfg.ArmaESP = v end)
+
+AddToggle(AbaComb, "Aimbot (Assassino)", function(v) Cfg.Aimbot = v end)
+AddToggle(AbaComb, "Silent Aim (Foco em Alvo)", function(v) Cfg.SilentAim = v end)
+AddToggle(AbaComb, "Auto Pegar Arma", function(v) Cfg.AutoArma = v end)
+
+AddToggle(AbaVis, "FOV Esticada", function(v) Cfg.FovOn = v; if not v and Cam then Cam.FieldOfView = Fov0 end end)
+AddToggle(AbaVis, "Anti-Ban (Silenciar Erros)", function(v) Cfg.AntiBan = v end)
+
+AddToggle(AbaFarm, "Auto Farm (Coletar Moedas/Drops)", function(v) Cfg.AutoFarm = v end)
+
+AddToggle(AbaFling, "Fling em Jogadores Próximos", function(v) Cfg.Fling = v end)
+AddBtn(AbaFling, "Fling no Assassino", function()
+	local a, m = GetHRP(GetMurderer()), GetHRP(LP)
+	if a and m then
+		local vo = m.Velocity; m.CFrame = a.CFrame; m.Velocity = Vector3.new(0, 250, 0) + a.CFrame.LookVector * 180
+		task.wait(0.2); m.Velocity = vo
+	end
+end)
+
+AddToggle(AbaTP, "Click TP (Toque / Clique)", function(v) Cfg.ClickTP = v end)
+AddToggle(AbaTP, "NoClip", function(v) Cfg.NoClip = v end)
+AddBtn(AbaTP, "TP até Arma Caída", function() local g = GetGunDrop(); if g then TP(g.CFrame + Vector3.new(0, 2, 0)) end end)
+AddBtn(AbaTP, "TP até Assassino", function() local h = GetHRP(GetMurderer()); if h then TP(h.CFrame * CFrame.new(0, 0, -4)) end end)
+AddBtn(AbaTP, "TP até Xerife", function() local h = GetHRP(GetSheriff()); if h then TP(h.CFrame * CFrame.new(0, 0, -4)) end end)
+
+-- Loops e Eventos
+UIS.InputBegan:Connect(function(inp, gp)
+	if not gp and Cfg.ClickTP and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) and Mouse and Mouse.Hit then
+		TP(CFrame.new(Mouse.Hit.Position + Vector3.new(0, 3, 0)))
+	end
+end)
+
+RunService.Stepped:Connect(function()
+	if Cfg.NoClip and LP.Character then
+		for _, pt in ipairs(LP.Character:GetDescendants()) do if pt:IsA("BasePart") then pt.CanCollide = false end end
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	Cam = Workspace.CurrentCamera; if not Cam then return end
+	if Cfg.FovOn then Cam.FieldOfView = Cfg.FovVal end
+	local meu = GetHRP(LP)
+	if Cfg.AutoArma then
+		local g = GetGunDrop()
+		if g and meu and (g.Position - meu.Position).Magnitude < 120 then TP(g.CFrame) end
+	end
+	if Cfg.Aimbot then
+		local al = GetAlvoMurder()
+		if al then Cam.CFrame = Cam.CFrame:Lerp(CFrame.lookAt(Cam.CFrame.Position, al.Position), Cfg.Grude) end
+	end
+	local cen = Vector2.new(Cam.ViewportSize.X / 2, Cam.ViewportSize.Y / 2)
+	for plr, d in pairs(cache) do
+		if not plr.Parent then RemoverESP(plr); continue end
+		local c = plr.Character; local hrp = c and c:FindFirstChild("HumanoidRootPart"); local hum = c and c:FindFirstChildOfClass("Humanoid")
+		if not Cfg.ESP or not c or not hrp or not hum or hum.Health <= 0 then Ocultar(d); continue end
+		local pos, vis = Cam:WorldToViewportPoint(hrp.Position)
+		if not vis or pos.Z <= 0 then Ocultar(d); continue end
+		local pap, tag, cor = GetPapel(plr)
+		local dist = meu and math.floor((hrp.Position - meu.Position).Magnitude) or 0
+		local alt = math.clamp(2200 / pos.Z, 18, 260); local lar = alt * 0.6
+		local x, y = pos.X - lar / 2, pos.Y - alt / 2
+		if d then
+			if d.Caixa then d.Caixa.Visible, d.Caixa.Size, d.Caixa.Position, d.Caixa.Color = Cfg.Caixa, Vector2.new(lar, alt), Vector2.new(x, y), cor end
+			if d.Linha then d.Linha.Visible, d.Linha.From, d.Linha.To, d.Linha.Color = Cfg.Linha, Vector2.new(cen.X, Cam.ViewportSize.Y), Vector2.new(pos.X, pos.Y), cor end
+			if d.VidaF and d.VidaB then
+				local r = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1); local bx = x - 7
+				d.VidaF.Visible, d.VidaF.From, d.VidaF.To = Cfg.Vida, Vector2.new(bx, y), Vector2.new(bx, y + alt)
+				d.VidaB.Visible, d.VidaB.From, d.VidaB.To, d.VidaB.Color = Cfg.Vida, Vector2.new(bx, y + alt - alt * r), Vector2.new(bx, y + alt), Color3.fromRGB(255 * (1 - r), 255 * r, 60)
+			end
+			if d.DistF and d.DistB then
+				local r = math.clamp(1 - dist / 250, 0.1, 1); lo
