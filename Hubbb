@@ -1,0 +1,324 @@
+-- Hub do ht e Silva - Mistério Assassino 2 (Key: 45980400)
+if not game:IsLoaded() then game.Loaded:Wait() end
+local KEY_CORRETA = "45980400"
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+if not LocalPlayer then Players:GetPropertyChangedSignal("LocalPlayer"):Wait(); LocalPlayer = Players.LocalPlayer end
+local Camera = Workspace.CurrentCamera
+local Mouse = LocalPlayer:GetMouse()
+local FovPadrao = Camera and Camera.FieldOfView or 70
+
+local function LimparHubsAntigos()
+	for _, container in ipairs({LocalPlayer:FindFirstChild("PlayerGui"), CoreGui}) do
+		if container then for _, obj in ipairs(container:GetChildren()) do if obj.Name == "HubDoHtESilva" then obj:Destroy() end end end
+	end
+	pcall(function() if gethui then local h = gethui(); if h then for _, obj in ipairs(h:GetChildren()) do if obj.Name == "HubDoHtESilva" then obj:Destroy() end end end end end)
+end
+LimparHubsAntigos()
+
+local GuiParent
+pcall(function() if gethui then GuiParent = gethui() elseif CoreGui:FindFirstChild("RobloxGui") then GuiParent = CoreGui end end)
+if not GuiParent then GuiParent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- Paleta estilo escuro com roxo
+local Tema = {
+	FundoJanela = Color3.fromRGB(16, 14, 24), BordaRoxa = Color3.fromRGB(124, 58, 237), FundoBloco = Color3.fromRGB(27, 23, 41),
+	FundoBarra = Color3.fromRGB(21, 18, 33), RoxoAtivo = Color3.fromRGB(139, 92, 246), RoxoEscuro = Color3.fromRGB(67, 41, 118),
+	TextoClaro = Color3.fromRGB(245, 243, 255), TextoSuave = Color3.fromRGB(167, 158, 204), VerdeOnline = Color3.fromRGB(34, 197, 94),
+	VermelhoBtn = Color3.fromRGB(185, 55, 85)
+}
+
+local Config = {
+	ESP_Jogadores = false, ESP_Arma = false, ESP_Caixa = false, ESP_Linha = false, ESP_BarraVida = false,
+	ESP_BarraDistancia = false, ESP_IconeFuncao = false, ESP_2D = false, ESP_3D = false, Aimbot = false,
+	AimbotGrude = 0.35, AimFOV = 140, SilentAim = false, AutoPegarArma = false, FOV_Esticada = false,
+	FOV_Valor = 100, AntiBan = false, AutoFarm = false, FarmVel = 40, ClickTP = false, NoClip = false,
+	FlingAtivo = false, JogadorAlvo = nil
+}
+
+pcall(function()
+	local ScriptContext = game:GetService("ScriptContext")
+	if ScriptContext and ScriptContext.Error then
+		ScriptContext.Error:Connect(function(_, _, scriptObj)
+			if Config.AntiBan and scriptObj and tostring(scriptObj):find("HubDoHtESilva") then
+				-- Silencia erros internos do hub quando Anti-Ban está ativo
+			end
+		end)
+	end
+end)
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HubDoHtESilva"; ScreenGui.ResetOnSpawn = false; ScreenGui.DisplayOrder = 999; ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling; ScreenGui.Parent = GuiParent
+
+-- ==========================================
+-- 1. TELA DE KEY (45980400)
+-- ==========================================
+local KeyFrame = Instance.new("Frame", ScreenGui)
+KeyFrame.Name = "KeyFrame"; KeyFrame.Size = UDim2.new(0, 300, 0, 168); KeyFrame.Position = UDim2.new(0.5, -150, 0.5, -84)
+KeyFrame.BackgroundColor3 = Tema.FundoJanela; KeyFrame.Active = true; KeyFrame.Draggable = true; KeyFrame.ZIndex = 10
+Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 14)
+local keyStroke = Instance.new("UIStroke", KeyFrame); keyStroke.Color = Tema.BordaRoxa; keyStroke.Thickness = 1.4; keyStroke.Transparency = 0.25
+
+local KeyTitle = Instance.new("TextLabel", KeyFrame)
+KeyTitle.Size = UDim2.new(1, -24, 0, 28); KeyTitle.Position = UDim2.new(0, 12, 0, 10); KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "HT E SILVA • KEY"; KeyTitle.TextColor3 = Tema.TextoClaro; KeyTitle.Font = Enum.Font.GothamBold; KeyTitle.TextSize = 14
+KeyTitle.TextXAlignment = Enum.TextXAlignment.Left; KeyTitle.ZIndex = 11
+
+local KeyBox = Instance.new("TextBox", KeyFrame)
+KeyBox.Size = UDim2.new(1, -24, 0, 34); KeyBox.Position = UDim2.new(0, 12, 0, 44); KeyBox.BackgroundColor3 = Tema.FundoBloco
+KeyBox.PlaceholderText = "Digite a Key..."; KeyBox.Text = ""; KeyBox.TextColor3 = Tema.TextoClaro; KeyBox.Font = Enum.Font.Gotham
+KeyBox.TextSize = 12; KeyBox.ClearTextOnFocus = false; KeyBox.ZIndex = 11
+Instance.new("UICorner", KeyBox).CornerRadius = UDim.new(0, 10)
+
+local StatusMsg = Instance.new("TextLabel", KeyFrame)
+StatusMsg.Size = UDim2.new(1, -24, 0, 18); StatusMsg.Position = UDim2.new(0, 12, 0, 82); StatusMsg.BackgroundTransparency = 1
+StatusMsg.Text = ""; StatusMsg.TextColor3 = Color3.fromRGB(248, 113, 113); StatusMsg.Font = Enum.Font.GothamSemibold; StatusMsg.TextSize = 11
+StatusMsg.TextXAlignment = Enum.TextXAlignment.Left; StatusMsg.ZIndex = 11
+
+local UnlockBtn = Instance.new("TextButton", KeyFrame)
+UnlockBtn.Name = "ConfirmarKeyBtn"; UnlockBtn.Size = UDim2.new(1, -24, 0, 36); UnlockBtn.Position = UDim2.new(0, 12, 0, 108)
+UnlockBtn.BackgroundColor3 = Tema.RoxoAtivo; UnlockBtn.Text = "Confirmar Key"; UnlockBtn.TextColor3 = Color3.new(1, 1, 1); UnlockBtn.Font = Enum.Font.GothamBold
+UnlockBtn.TextSize = 13; UnlockBtn.Active = true; UnlockBtn.ZIndex = 15
+Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 10)
+
+-- ==========================================
+-- 2. INTERFACE DO HUB (ESTILO ROXO ESCURO)
+-- ==========================================
+local KeyLiberada = false
+local ToggleBtn = Instance.new("TextButton", ScreenGui)
+ToggleBtn.Size = UDim2.new(0, 118, 0, 32); ToggleBtn.Position = UDim2.new(0, 14, 0.5, -16); ToggleBtn.BackgroundColor3 = Tema.FundoBloco
+ToggleBtn.Text = "Fechar Hub"; ToggleBtn.TextColor3 = Tema.TextoClaro; ToggleBtn.Font = Enum.Font.GothamBold; ToggleBtn.TextSize = 11
+ToggleBtn.Active = true; ToggleBtn.Draggable = true; ToggleBtn.Visible = false; ToggleBtn.ZIndex = 5
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 10)
+local toggleStroke = Instance.new("UIStroke", ToggleBtn); toggleStroke.Color = Tema.BordaRoxa; toggleStroke.Thickness = 1.2; toggleStroke.Transparency = 0.35
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 440, 0, 330); Main.Position = UDim2.new(0.5, -220, 0.5, -165); Main.BackgroundColor3 = Tema.FundoJanela
+Main.Active = true; Main.Draggable = true; Main.Visible = false; Main.ZIndex = 4
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 16)
+local mainStroke = Instance.new("UIStroke", Main); mainStroke.Color = Tema.BordaRoxa; mainStroke.Thickness = 1.5; mainStroke.Transparency = 0.25
+
+local function AlternarMenu()
+	if not KeyLiberada or not Main.Parent or (KeyFrame and KeyFrame.Parent) then return end
+	Main.Visible = not Main.Visible; ToggleBtn.Text = Main.Visible and "Fechar Hub" or "Abrir Hub"
+end
+ToggleBtn.MouseButton1Click:Connect(AlternarMenu)
+
+-- Gesto de 4 dedos duas vezes em seguida para abrir/fechar o menu
+local toquesAtivos = {}; local ultimoGesto4Dedos = 0; local gestoDisparadoNestaSeq = false
+UserInputService.TouchStarted:Connect(function(touch, gp)
+	if gp or not KeyLiberada then return end
+	toquesAtivos[touch] = true
+	local totalDedos = 0; for _ in pairs(toquesAtivos) do totalDedos += 1 end
+	if totalDedos >= 4 and not gestoDisparadoNestaSeq then
+		gestoDisparadoNestaSeq = true; local agora = os.clock()
+		if (agora - ultimoGesto4Dedos) <= 0.85 then ultimoGesto4Dedos = 0; AlternarMenu() else ultimoGesto4Dedos = agora end
+	end
+end)
+UserInputService.TouchEnded:Connect(function(touch)
+	toquesAtivos[touch] = nil
+	local restantes = 0; for _ in pairs(toquesAtivos) do restantes += 1 end
+	if restantes == 0 then gestoDisparadoNestaSeq = false end
+end)
+
+-- Cabeçalho
+local Top = Instance.new("Frame", Main)
+Top.Size = UDim2.new(1, -20, 0, 56); Top.Position = UDim2.new(0, 10, 0, 10); Top.BackgroundColor3 = Tema.FundoBarra; Top.ZIndex = 5
+Instance.new("UICorner", Top).CornerRadius = UDim.new(0, 12)
+
+local BadgeIcon = Instance.new("Frame", Top)
+BadgeIcon.Size = UDim2.new(0, 36, 0, 36); BadgeIcon.Position = UDim2.new(0, 10, 0.5, -18); BadgeIcon.BackgroundColor3 = Tema.RoxoEscuro; BadgeIcon.ZIndex = 6
+Instance.new("UICorner", BadgeIcon).CornerRadius = UDim.new(0, 9)
+local BadgeTxt = Instance.new("TextLabel", BadgeIcon)
+BadgeTxt.Size = UDim2.new(1, 0, 1, 0); BadgeTxt.BackgroundTransparency = 1; BadgeTxt.Text = "HS"; BadgeTxt.TextColor3 = Tema.TextoClaro; BadgeTxt.Font = Enum.Font.GothamBold; BadgeTxt.TextSize = 13; BadgeTxt.ZIndex = 7
+
+local Title = Instance.new("TextLabel", Top)
+Title.Size = UDim2.new(1, -155, 0, 20); Title.Position = UDim2.new(0, 54, 0, 9); Title.BackgroundTransparency = 1; Title.Text = "HT E SILVA"; Title.TextColor3 = Tema.TextoClaro; Title.Font = Enum.Font.GothamBold; Title.TextSize = 14; Title.TextXAlignment = Enum.TextXAlignment.Left; Title.ZIndex = 6
+local SubTitle = Instance.new("TextLabel", Top)
+SubTitle.Size = UDim2.new(1, -155, 0, 16); SubTitle.Position = UDim2.new(0, 54, 0, 29); SubTitle.BackgroundTransparency = 1; SubTitle.Text = "Mistério Assassino 2"; SubTitle.TextColor3 = Tema.TextoSuave; SubTitle.Font = Enum.Font.GothamMedium; SubTitle.TextSize = 11; SubTitle.TextXAlignment = Enum.TextXAlignment.Left; SubTitle.ZIndex = 6
+
+local OnlinePill = Instance.new("Frame", Top)
+OnlinePill.Size = UDim2.new(0, 62, 0, 22); OnlinePill.Position = UDim2.new(1, -102, 0.5, -11); OnlinePill.BackgroundColor3 = Color3.fromRGB(20, 54, 36); OnlinePill.ZIndex = 6
+Instance.new("UICorner", OnlinePill).CornerRadius = UDim.new(1, 0)
+local onlineStroke = Instance.new("UIStroke", OnlinePill); onlineStroke.Color = Tema.VerdeOnline; onlineStroke.Thickness = 1; onlineStroke.Transparency = 0.4
+local OnlineTxt = Instance.new("TextLabel", OnlinePill)
+OnlineTxt.Size = UDim2.new(1, 0, 1, 0); OnlineTxt.BackgroundTransparency = 1; OnlineTxt.Text = "ONLINE"; OnlineTxt.TextColor3 = Tema.VerdeOnline; OnlineTxt.Font = Enum.Font.GothamBold; OnlineTxt.TextSize = 9; OnlineTxt.ZIndex = 7
+
+local CloseX = Instance.new("TextButton", Top)
+CloseX.Size = UDim2.new(0, 28, 0, 28); CloseX.Position = UDim2.new(1, -34, 0.5, -14); CloseX.BackgroundColor3 = Tema.FundoBloco; CloseX.Text = "X"; CloseX.TextColor3 = Tema.TextoClaro; CloseX.Font = Enum.Font.GothamBold; CloseX.TextSize = 12; CloseX.ZIndex = 6
+Instance.new("UICorner", CloseX).CornerRadius = UDim.new(0, 8); CloseX.MouseButton1Click:Connect(AlternarMenu)
+
+-- Barra lateral esquerda vertical
+local Side = Instance.new("Frame", Main)
+Side.Size = UDim2.new(0, 86, 1, -114); Side.Position = UDim2.new(0, 10, 0, 74); Side.BackgroundColor3 = Tema.FundoBarra; Side.ZIndex = 5
+Instance.new("UICorner", Side).CornerRadius = UDim.new(0, 14)
+local SideList = Instance.new("UIListLayout", Side); SideList.Padding = UDim.new(0, 6); SideList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+Instance.new("UIPadding", Side).PaddingTop = UDim.new(0, 8)
+
+-- Área de conteúdo
+local Content = Instance.new("Frame", Main)
+Content.Size = UDim2.new(1, -112, 1, -114); Content.Position = UDim2.new(0, 102, 0, 74); Content.BackgroundColor3 = Tema.FundoBarra; Content.ZIndex = 5
+Instance.new("UICorner", Content).CornerRadius = UDim.new(0, 14)
+
+local SectionHeader = Instance.new("TextLabel", Content)
+SectionHeader.Size = UDim2.new(1, -16, 0, 20); SectionHeader.Position = UDim2.new(0, 10, 0, 8); SectionHeader.BackgroundTransparency = 1; SectionHeader.Text = "ESP"; SectionHeader.TextColor3 = Tema.TextoClaro; SectionHeader.Font = Enum.Font.GothamBold; SectionHeader.TextSize = 13; SectionHeader.TextXAlignment = Enum.TextXAlignment.Left; SectionHeader.ZIndex = 6
+local SectionSub = Instance.new("TextLabel", Content)
+SectionSub.Size = UDim2.new(1, -16, 0, 15); SectionSub.Position = UDim2.new(0, 10, 0, 26); SectionSub.BackgroundTransparency = 1; SectionSub.Text = "Configurações e funções"; SectionSub.TextColor3 = Tema.TextoSuave; SectionSub.Font = Enum.Font.GothamMedium; SectionSub.TextSize = 10; SectionSub.TextXAlignment = Enum.TextXAlignment.Left; SectionSub.ZIndex = 6
+
+local Abas, Botoes = {}, {}
+local function NovaAba(nome)
+	local b = Instance.new("TextButton", Side)
+	b.Size = UDim2.new(0.88, 0, 0, 30); b.BackgroundColor3 = Tema.FundoBloco; b.Text = nome; b.TextColor3 = Tema.TextoSuave; b.Font = Enum.Font.GothamSemibold; b.TextSize = 10; b.ZIndex = 6
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	local p = Instance.new("ScrollingFrame", Content)
+	p.Size = UDim2.new(1, -16, 1, -50); p.Position = UDim2.new(0, 8, 0, 44); p.BackgroundTransparency = 1; p.ScrollBarThickness = 3; p.AutomaticCanvasSize = Enum.AutomaticSize.Y; p.CanvasSize = UDim2.new(0, 0, 0, 0); p.Visible = false; p.ZIndex = 6
+	Instance.new("UIListLayout", p).Padding = UDim.new(0, 6)
+	Abas[nome], Botoes[nome] = p, b
+	b.MouseButton1Click:Connect(function()
+		SectionHeader.Text = nome
+		for k, v in pairs(Abas) do
+			v.Visible = (k == nome); Botoes[k].BackgroundColor3 = (k == nome) and Tema.RoxoEscuro or Tema.FundoBloco; Botoes[k].TextColor3 = (k == nome) and Tema.TextoClaro or Tema.TextoSuave
+		end
+	end)
+	return p
+end
+
+local AbaESP = NovaAba("ESP"); local AbaCombate = NovaAba("Combate"); local AbaVisual = NovaAba("Visual")
+local AbaFarm = NovaAba("Auto Farm"); local AbaFling = NovaAba("Fling"); local AbaTP = NovaAba("Teleporte")
+AbaESP.Visible = true; Botoes["ESP"].BackgroundColor3 = Tema.RoxoEscuro; Botoes["ESP"].TextColor3 = Tema.TextoClaro
+
+-- Rodapé
+local Footer = Instance.new("Frame", Main)
+Footer.Size = UDim2.new(1, -20, 0, 26); Footer.Position = UDim2.new(0, 10, 1, -34); Footer.BackgroundColor3 = Tema.FundoBloco; Footer.ZIndex = 5
+Instance.new("UICorner", Footer).CornerRadius = UDim.new(0, 8)
+local FooterTxt = Instance.new("TextLabel", Footer)
+FooterTxt.Size = UDim2.new(1, 0, 1, 0); FooterTxt.BackgroundTransparency = 1; FooterTxt.Text = "HT E SILVA V1.0"; FooterTxt.TextColor3 = Color3.fromRGB(168, 130, 255); FooterTxt.Font = Enum.Font.GothamBold; FooterTxt.TextSize = 11; FooterTxt.ZIndex = 6
+
+local function AddToggle(pag, txt, cb)
+	local on = false
+	local card = Instance.new("TextButton", pag)
+	card.Size = UDim2.new(1, 0, 0, 36); card.BackgroundColor3 = Tema.FundoBloco; card.Text = ""; card.AutoButtonColor = false; card.ZIndex = 7
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
+	local stroke = Instance.new("UIStroke", card); stroke.Color = Tema.BordaRoxa; stroke.Thickness = 1; stroke.Transparency = 0.65
+	local lbl = Instance.new("TextLabel", card)
+	lbl.Size = UDim2.new(1, -64, 1, 0); lbl.Position = UDim2.new(0, 12, 0, 0); lbl.BackgroundTransparency = 1; lbl.Text = txt; lbl.TextColor3 = Tema.TextoClaro; lbl.Font = Enum.Font.GothamMedium; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextTruncate = Enum.TextTruncate.AtEnd; lbl.ZIndex = 8
+	local pill = Instance.new("Frame", card)
+	pill.Size = UDim2.new(0, 40, 0, 22); pill.Position = UDim2.new(1, -48, 0.5, -11); pill.BackgroundColor3 = Color3.fromRGB(54, 48, 76); pill.ZIndex = 8
+	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+	local pillTxt = Instance.new("TextLabel", pill)
+	pillTxt.Size = UDim2.new(1, 0, 1, 0); pillTxt.BackgroundTransparency = 1; pillTxt.Text = "OFF"; pillTxt.TextColor3 = Tema.TextoSuave; pillTxt.Font = Enum.Font.GothamBold; pillTxt.TextSize = 9; pillTxt.ZIndex = 9
+	card.MouseButton1Click:Connect(function()
+		on = not on; pill.BackgroundColor3 = on and Tema.RoxoAtivo or Color3.fromRGB(54, 48, 76)
+		pillTxt.Text = on and "ON" or "OFF"; pillTxt.TextColor3 = on and Color3.new(1, 1, 1) or Tema.TextoSuave; stroke.Transparency = on and 0.25 or 0.65
+		cb(on)
+	end)
+end
+
+local function AddBtn(pag, txt, cb)
+	local b = Instance.new("TextButton", pag)
+	b.Size = UDim2.new(1, 0, 0, 34); b.BackgroundColor3 = Tema.RoxoEscuro; b.Text = txt; b.TextColor3 = Tema.TextoClaro; b.Font = Enum.Font.GothamBold; b.TextSize = 11; b.ZIndex = 7
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10); b.MouseButton1Click:Connect(cb)
+end
+
+-- Lógica de validação da Key
+local function ValidarKey()
+	local digitada = string.gsub(KeyBox.Text or "", "^%s*(.-)%s*$", "%1")
+	if digitada == KEY_CORRETA then
+		KeyLiberada = true; StatusMsg.TextColor3 = Tema.VerdeOnline; StatusMsg.Text = "Key válida! Abrindo hub..."
+		task.wait(0.25)
+		if KeyFrame then KeyFrame:Destroy(); KeyFrame = nil end
+		Main.Visible = true; ToggleBtn.Visible = true; ToggleBtn.Text = "Fechar Hub"
+	else
+		StatusMsg.TextColor3 = Color3.fromRGB(248, 113, 113); StatusMsg.Text = "Key inválida. Tente novamente."
+	end
+end
+UnlockBtn.MouseButton1Click:Connect(ValidarKey)
+KeyBox.FocusLost:Connect(function(enterPressed) if enterPressed then ValidarKey() end end)
+
+-- ==========================================
+-- 3. FUNÇÕES DO JOGO & ESP AVANÇADO
+-- ==========================================
+local function GetMurderer()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			local bp = plr:FindFirstChild("Backpack")
+			if (bp and bp:FindFirstChild("Knife")) or plr.Character:FindFirstChild("Knife") then return plr end
+		end
+	end
+	return nil
+end
+
+local function GetSheriff()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			local bp = plr:FindFirstChild("Backpack")
+			if (bp and bp:FindFirstChild("Gun")) or plr.Character:FindFirstChild("Gun") then return plr end
+		end
+	end
+	return nil
+end
+
+local function GetAlvoMurderPart()
+	local m = GetMurderer(); local tChar = m and m.Character; if not tChar then return nil end
+	local parte = tChar:FindFirstChild("HumanoidRootPart") or tChar:FindFirstChild("Head") or tChar:FindFirstChild("UpperTorso")
+	if parte and Camera then
+		local posTela, visivel = Camera:WorldToViewportPoint(parte.Position)
+		local centroTela = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+		local distCentro = Vector2.new(posTela.X - centroTela.X, posTela.Y - centroTela.Y).Magnitude
+		if not visivel or posTela.Z <= 0 or distCentro > Config.AimFOV then return nil end
+	end
+	return parte
+end
+
+local function GetGunDrop()
+	local gd = Workspace:FindFirstChild("GunDrop", true)
+	if gd then return gd:IsA("BasePart") and gd or gd:FindFirstChildWhichIsA("BasePart", true) end
+	return nil
+end
+
+local function GetPapelJogador(plr)
+	local char = plr.Character; local bp = plr:FindFirstChild("Backpack")
+	if (bp and bp:FindFirstChild("Knife")) or (char and char:FindFirstChild("Knife")) then return "ASSASSINO", "[FACA]", Color3.fromRGB(235, 50, 50)
+	elseif (bp and bp:FindFirstChild("Gun")) or (char and char:FindFirstChild("Gun")) then return "XERIFE", "[ARMA]", Color3.fromRGB(55, 145, 245) end
+	return "INOCENTE", "[CIV]", Color3.fromRGB(55, 215, 105)
+end
+
+local function GetHRP(plr)
+	local char = plr and plr.Character
+	return char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso"))
+end
+
+local function TPPosicao(cframeAlvo)
+	local hrp = GetHRP(LocalPlayer); if hrp and cframeAlvo then hrp.CFrame = cframeAlvo end
+end
+
+local temDrawing = (typeof(Drawing) == "table" and typeof(Drawing.new) == "function")
+local espCache = {}
+
+local function CriarVisualJogador(plr)
+	if espCache[plr] then return espCache[plr] end
+	local item = {draw = nil, billboard = nil, textoLbl = nil}
+	if temDrawing then
+		local d = {}
+		local function novo(tipo, props)
+			local ok, obj = pcall(function() local o = Drawing.new(tipo); for k, v in pairs(props) do o[k] = v end; return o end)
+			return ok and obj or nil
+		end
+		d.Caixa = novo("Square", {Thickness = 1.6, Filled = false, Visible = false})
+		d.Linha = novo("Line", {Thickness = 1.4, Visible = false})
+		d.VidaFundo = novo("Line", {Thickness = 4, Color = Color3.fromRGB(20, 20, 25), Visible = false})
+		d.VidaBar = novo("Line", {Thickness = 2.4, Visible = false})
+		d.DistFundo = novo("Line", {Thickness = 4, Color = Color3.fromRGB(20, 20, 25), Visible = false})
+		d.DistBar = novo("Line", {Thickness = 2.4, Color = Color3.fromRGB(255, 200, 50), Visible = false})
+		d.Info = novo("Text", {Size = 13, Center = true, Outline = true, Color = Color3.new(1, 1, 1), Visible = false})
+		item.draw = d
+	end
+	espCache[plr] = item; return item
+end
+
+local function OcultarDraw(item)
+	if not 
